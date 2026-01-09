@@ -1,0 +1,11 @@
+<strong>
+    <a
+      hx-get="{% url 'editar_aula_modal' aula.id %}"
+      hx-target="#modal-content"
+      hx-swap="innerHTML"
+      hx-on="htmx:afterOnLoad: document.getElementById('modal').classList.remove('hidden')"
+    >
+        {{ aula.disciplina }}
+    </a>
+</strong><br>
+{{ aula.professor }}

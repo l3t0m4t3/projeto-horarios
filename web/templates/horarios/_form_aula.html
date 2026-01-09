@@ -1,0 +1,28 @@
+<head>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+<h3>
+    {% if aula %}Editar aula{% else %}Adicionar aula{% endif %}
+</h3>
+
+<p>
+    <strong>Turma:</strong> {{ turma }}<br>
+    <strong>Dia:</strong> {{ dia }}<br>
+    <strong>Horário:</strong> {{ horario }}
+</p>
+
+{% if form.non_field_errors %}
+    <div style="color:red;">
+        {{ form.non_field_errors }}
+    </div>
+{% endif %}
+
+<form
+  hx-post="{{ request.path }}"
+  hx-target="#modal-content"
+  hx-swap="innerHTML"
+>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Salvar</button>
+</form>

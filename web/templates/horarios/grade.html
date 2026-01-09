@@ -1,0 +1,114 @@
+{% load grade_extras %}
+<head>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+<h2>Horário — {{ turma }}</h2>
+
+<table border="1" cellpadding="8" cellspacing="0">
+    <tr>
+        <th>Horário</th>
+        {% for dia in dias %}
+            <th>{{ dia.nome }}</th>
+        {% endfor %}
+    </tr>
+
+    {% for horario in horarios %}
+        <tr>
+            <td>
+                <strong>{{ horario.codigo }}</strong><br>
+                {{ horario.inicio }} - {{ horario.fim }}
+            </td>
+
+            {% for dia in dias %}
+                {% get_aula grade dia.id horario.id as aula %}
+                    <td style="min-width: 160px; vertical-align: top;">
+                        {% if aula %}
+                        <strong>
+        <a
+        hx-get="{% url 'aula_modal' turma.id dia.id horario.id %}"
+        hx-target="#modal-content"
+        hx-swap="innerHTML"
+        hx-on="htmx:afterOnLoad: document.getElementById('modal').classList.remove('hidden')"
+        >
+             + Adicionar
+        </a>
+</strong><br>
+{{ aula.professor }}
+
+                            <a
+  hx-get="{% url 'editar_aula_modal' aula.id %}"
+  hx-target="#modal-content"
+  hx-swap="innerHTML"
+  hx-on="htmx:afterOnLoad: document.getElementById('modal').classList.remove('hidden')"
+>
+  {{ aula.disciplina }}
+</a>
+                        {% else %}
+                            <a
+  hx-get="{% url 'aula_modal' turma.id dia.id horario.id %}"
+  hx-target="#modal-content"
+  hx-swap="innerHTML"
+  hx-on="htmx:afterOnLoad: document.getElementById('modal').classList.remove('hidden')"
+>
+  + Adicionar
+</a>
+
+                        {% endif %}
+                    </td>
+            {% endfor %}
+        </tr>
+    {% endfor %}
+</table>
+<div id="modal" class="hidden">
+    <div id="modal-content"></div>
+</div>
+
+<style>
+#modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.hidden {
+ display: none;
+ }
+#modal-content {
+    background: white;
+    padding: 20px;
+    min-width: 300px;
+    border-radius: 6px;
+}
+</style>
+<script>
+function abrirModal(url) {
+    fetch(url)
+        .then(r => r.text())
+        .then(html => {
+            document.getElementById('modal-content').innerHTML = html
+            document.getElementById('modal').style.display = 'flex'
+
+            const form = document.getElementById('form-aula')
+            form.onsubmit = function(e) {
+                e.preventDefault()
+                fetch(url, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                }).then(r => {
+                    if (r.ok) location.reload()
+                })
+            }
+        })
+}
+
+document.getElementById('modal').onclick = function(e) {
+    if (e.target.id === 'modal') {
+        this.style.display = 'none'
+    }
+}
+</script>
