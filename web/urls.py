@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import grade_horario, adicionar_aula
+from .views import *
 
 urlpatterns = [
     path('turma/<int:turma_id>/grade/', grade_horario, name='grade_horario'),
@@ -18,4 +18,5 @@ urlpatterns = [
         adicionar_aula,
         name='editar_aula_modal'
     ),
+    path('aula/<int:aula_id>/apagar/', apagar_aula, name='apagar_aula'),
 ]

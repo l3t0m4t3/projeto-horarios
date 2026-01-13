@@ -4,6 +4,8 @@ from .forms import AulaForm
 from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.db import IntegrityError
+from django.views.decorators.http import require_POST
+from django.db.utils import IntegrityError as DBIntegrityError
 
 def adicionar_aula(request, turma_id=None, dia_id=None, horario_id=None, aula_id=None):
     aula = None
@@ -26,25 +28,29 @@ def adicionar_aula(request, turma_id=None, dia_id=None, horario_id=None, aula_id
             dia=dia,
             horario=horario
         )
+
         if form.is_valid():
             aula = form.save(commit=False)
             aula.turma = turma
             aula.dia = dia
             aula.horario = horario
-            try:
-                aula.save()
-                return HttpResponse('OK')
-            except IntegrityError:
-                form.add_error(None, 'Conflito de horário.')
+            aula.save()
+
+            response = HttpResponse(status=204)
+            response['HX-Redirect'] = request.path
+            return response
+
     else:
         form = AulaForm(
+            request.POST,
             instance=aula,
             turma=turma,
             dia=dia,
             horario=horario
         )
 
-    html = render_to_string(
+    return render(
+        request,
         'horarios/_form_aula.html',
         {
             'form': form,
@@ -52,11 +58,8 @@ def adicionar_aula(request, turma_id=None, dia_id=None, horario_id=None, aula_id
             'dia': dia,
             'horario': horario,
             'aula': aula,
-        },
-        request=request
+        }
     )
-
-    return HttpResponse(html)
 
 
 def grade_horario(request, turma_id):
@@ -79,5 +82,11 @@ def grade_horario(request, turma_id):
             'grade': grade,
         }
     )
+@require_POST
+def apagar_aula(request, aula_id):
+    aula = get_object_or_404(Aula, id=aula_id)
+    aula.delete()
 
-
+    response = HttpResponse(status=204)
+    response['HX-Redirect'] = request.headers.get('Referer', request.path)
+    return response
