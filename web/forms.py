@@ -12,6 +12,13 @@ class AulaForm(forms.ModelForm):
         self.horario = kwargs.pop('horario')
         super().__init__(*args, **kwargs)
 
+        # 👇 MOSTRA APENAS DISCIPLINAS DA TURMA
+        self.fields['disciplina'].queryset = (
+            self.fields['disciplina']
+            .queryset
+            .filter(turma=self.turma)
+        )
+
     def clean(self):
         cleaned_data = super().clean()
         disciplina = cleaned_data.get('disciplina')

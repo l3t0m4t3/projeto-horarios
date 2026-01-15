@@ -42,6 +42,7 @@ class Disciplina(models.Model):
         on_delete=models.CASCADE,
         related_name='disciplinas'
     )
+    aulas_por_semana = models.PositiveIntegerField()
     professor = models.ForeignKey(
         Professor,
         on_delete=models.PROTECT
@@ -73,4 +74,6 @@ class Aula(models.Model):
         self.professor = self.disciplina.professor
         super().save(*args, **kwargs)
 
+    def __str__(self):
+        return f'{self.turma}-{self.dia}-{self.horario}'
 

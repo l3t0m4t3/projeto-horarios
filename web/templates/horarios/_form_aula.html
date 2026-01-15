@@ -1,22 +1,25 @@
-<script src="https://unpkg.com/htmx.org@1.9.12"></script>
 <form
   hx-post="{{ request.path }}"
   hx-target="#modal-content"
   hx-swap="innerHTML"
-  hx-trigger="submit"
 >
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Salvar</button>
+
     {% if form.non_field_errors %}
-  <div style="color:red; margin-bottom: 10px;">
-    {{ form.non_field_errors }}
-  </div>
-{% endif %}
+      <div style="color:red; margin-bottom: 10px;">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <p>
+        {{ form.disciplina.label_tag }}<br>
+        {{ form.disciplina }}
+    </p>
+
+    <button type="submit">Salvar</button>
 
     {% if aula %}
         <hr>
-
         <button
             type="button"
             hx-post="{% url 'apagar_aula' aula.id %}"
@@ -27,4 +30,3 @@
         </button>
     {% endif %}
 </form>
-
